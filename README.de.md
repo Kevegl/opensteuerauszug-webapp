@@ -6,6 +6,13 @@ Lokale Weboberfläche (Deutsch), die das Tool [opensteuerauszug](https://github.
 
 > **Haftungsausschluss:** Dieses Projekt ist ein privates Hilfswerkzeug und steht in keiner Verbindung zur Eidgenössischen Steuerverwaltung (ESTV), zu Interactive Brokers oder zu den Autoren von opensteuerauszug. Es ist keine Steuerberatung. Die Nutzung erfolgt ohne Gewähr und auf eigene Verantwortung: Die erzeugten Steuerauszüge können fehlerhaft oder unvollständig sein. Prüfe sie vor der Einreichung immer selbst, insbesondere gegen dein IBKR Activity Statement und bei Kapitalmassnahmen. Massgeblich sind allein deine eigenen Angaben gegenüber der Steuerbehörde.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/uebersicht-dunkel.png">
+  <img src="docs/screenshots/uebersicht-hell.png" alt="Weboberfläche mit Status, Kurslisten, IBKR-Daten, Flex Web Service und Verlauf" width="640">
+</picture>
+
+<sub>Alle Konten, Dateien und Query-IDs in den Bildern sind erfunden.</sub>
+
 ## Welche Variante passt?
 
 | Variante | Für wen | Voraussetzungen |

@@ -6,6 +6,13 @@ A local web UI (German only) that automates the [opensteuerauszug](https://githu
 
 > **Disclaimer:** This project is a private helper tool and is not affiliated with the Swiss Federal Tax Administration (ESTV), Interactive Brokers, or the authors of opensteuerauszug. It is not tax advice. It is provided without warranty and used at your own risk: the generated tax statements (Steuerauszüge) may be incorrect or incomplete. Always check them yourself before filing, in particular against your IBKR Activity Statement and for corporate actions. Only your own declarations to the tax authority are authoritative.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/uebersicht-dunkel.png">
+  <img src="docs/screenshots/uebersicht-hell.png" alt="Web UI with the status, Kurslisten, IBKR data, Flex Web Service and history sections" width="640">
+</picture>
+
+<sub>All accounts, files and query IDs in the images are made up.</sub>
+
 ## Which variant fits?
 
 | Variant | For whom | Requirements |
