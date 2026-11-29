@@ -13,6 +13,12 @@ A local web UI (German only) that automates the [opensteuerauszug](https://githu
 
 <sub>All accounts, files and query IDs in the images are made up.</sub>
 
+Page 1 (summary) of a generated tax statement:
+
+<img src="docs/screenshots/steuerauszug-beispiel.png" alt="Summary page of a generated Swiss tax statement for Interactive Brokers" width="640">
+
+<sub>Sample statement for the fictitious customer Max Muster (U1234567), created from made-up Flex data.</sub>
+
 ## Which variant fits?
 
 | Variant | For whom | Requirements |

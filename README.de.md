@@ -13,6 +13,12 @@ Lokale Weboberfläche (Deutsch), die das Tool [opensteuerauszug](https://github.
 
 <sub>Alle Konten, Dateien und Query-IDs in den Bildern sind erfunden.</sub>
 
+Seite 1 (Zusammenfassung) eines erzeugten Steuerauszugs:
+
+<img src="docs/screenshots/steuerauszug-beispiel.png" alt="Zusammenfassung eines erzeugten Steuerauszugs für Interactive Brokers" width="640">
+
+<sub>Beispiel-Steuerauszug für den erfundenen Kunden Max Muster (U1234567), erzeugt aus erfundenen Flex-Daten.</sub>
+
 ## Welche Variante passt?
 
 | Variante | Für wen | Voraussetzungen |
