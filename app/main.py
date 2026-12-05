@@ -13,7 +13,7 @@ from fastapi import Body, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import kursliste, paths, program_update, runner, selfupdate, settings as st, toolsetup, workflow
+from . import flexcheck, kursliste, paths, program_update, runner, selfupdate, settings as st, toolsetup, workflow
 from .jobs import JobManager
 from .platform_utils import open_folder as _open_folder
 
@@ -239,7 +239,8 @@ def api_kursliste_download(year: int):
 @app.get("/api/files")
 def api_files():
     return [{"name": p.name, "size": p.stat().st_size, "mtime": p.stat().st_mtime,
-             "account": runner.extract_account_id(p)} for p in workflow.upload_files()]
+             "account": runner.extract_account_id(p),
+             "period": flexcheck.period_label(flexcheck.read_statements_file(p))} for p in workflow.upload_files()]
 
 
 class _ForbiddenDtd(Exception):

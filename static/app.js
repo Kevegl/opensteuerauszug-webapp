@@ -89,7 +89,7 @@ async function loadFiles() {
   $("#files-empty").hidden = files.length > 0;
   $("#files-table tbody").innerHTML = files.map((f) => `<tr>
     <td><input type="checkbox" class="sel" value="${esc(f.name)}" checked></td><td>${esc(f.name)}</td>
-    <td>${esc(f.account || "-")}</td><td>${fmtSize(f.size)}</td>
+    <td>${esc(f.account || "-")}</td><td>${esc(f.period || "-")}</td><td>${fmtSize(f.size)}</td>
     <td><button class="small del" data-n="${esc(f.name)}">Löschen</button></td></tr>`).join("");
   document.querySelectorAll(".del").forEach((b) => b.onclick = async () => {
     await api("/api/files/" + encodeURIComponent(b.dataset.n), { method: "DELETE" }); loadFiles();

@@ -1,11 +1,14 @@
 """Job-Abläufe: Kursliste, Flex-Abruf, Steuerauszug, Alles automatisch."""
 from __future__ import annotations
 
+import datetime as dt
 import re
+import shutil
+import tempfile
 from pathlib import Path
 from typing import Callable
 
-from . import flex, kursliste, runner
+from . import flex, flexcheck, kursliste, runner
 from . import settings as st
 
 Log = Callable[[str], None]
@@ -39,12 +42,50 @@ def fetch_flex_all(settings: dict, year: int, log: Log, job_results: list[dict] 
     for q in queries:
         log(f"--- Flex-Abruf: {q['name']} ---")
         body = flex.fetch_statement(token, q["query_id"], year, log=log)
+        statements = flexcheck.read_statements(body)
+        delivered = flexcheck.period_label(statements) or "unbekannt"
+        log(f"Angefragt: {flexcheck.fmt_date(dt.date(year, 1, 1))}–{flexcheck.fmt_date(dt.date(year, 12, 31))} / "
+            f"Geliefert: {delivered}")
+        bad = [p for p in statements if not flexcheck.covers_year(p, year)]
+        if bad:
+            raise flex.FlexError(flexcheck.year_mismatch_message(bad[0], year))
         name = f"flex_{year}_{runner.safe_name(q['name'])}.xml"
         path = st.UPLOAD_DIR / name
         path.write_text(body, encoding="utf-8")
         log(f"Gespeichert: {name}")
         saved.append(path)
     return saved
+
+
+def prepare_input(f: Path, log: Log, tmp_root: Path | None = None) -> tuple[Path, Path | None]:
+    """Gibt (Eingabedatei, temporärer Ordner) zurück. Nur wenn Namen gekürzt werden müssen, entsteht eine Kopie."""
+    try:
+        data = f.read_bytes()
+    except OSError:
+        return f, None
+    new, changes = flexcheck.shorten_account_names(data)
+    if not changes:
+        return f, None
+    root = tmp_root or (st.DATA_DIR / "work" / "tmp")
+    root.mkdir(parents=True, exist_ok=True)
+    tmp_dir = Path(tempfile.mkdtemp(prefix="flex_", dir=root))
+    try:
+        tmp = tmp_dir / f.name
+        tmp.write_bytes(new)
+    except OSError:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        return f, None
+    for _attr, old, shortened in changes:
+        log(f"Hinweis: Kontoinhaber-Name für den Steuerauszug gekürzt: '{old}' → '{shortened}' "
+            f"(Gemeinschaftskonto bzw. Höchstlänge {flexcheck.NAME_LIMIT} Zeichen des Steuerauszug-Formats).")
+    return tmp, tmp_dir
+
+
+def _read(f: Path) -> bytes:
+    try:
+        return f.read_bytes()
+    except OSError:
+        return b""
 
 
 def generate(settings: dict, year: int, files: list[Path], log: Log, results: list[dict]) -> bool:
@@ -60,8 +101,19 @@ def generate(settings: dict, year: int, files: list[Path], log: Log, results: li
         pdf = out_dir / f"{base}.pdf"
         xml = out_dir / f"{base}.xml"
         log(f"=== Erzeuge Steuerauszug für {f.name} -> {pdf.name} ===")
-        cmd = runner.build_steuerauszug_cmd(repo, f, year, pdf, xml)
-        code = runner.run_streaming(cmd, repo, log)
+        bad = flexcheck.check_year_coverage(_read(f), year)
+        if bad:
+            all_ok = False
+            for p in bad:
+                log("FEHLER: " + f.name + " übersprungen. " + flexcheck.file_mismatch_message(p, year))
+            continue
+        tool_in, tmp_dir = prepare_input(f, log)
+        try:
+            cmd = runner.build_steuerauszug_cmd(repo, tool_in, year, pdf, xml)
+            code = runner.run_streaming(cmd, repo, log)
+        finally:
+            if tmp_dir is not None:
+                shutil.rmtree(tmp_dir, ignore_errors=True)
         if code == 0 and pdf.exists():
             log(f"OK: {pdf.name}")
             results.append({"year": year, "name": pdf.name, "ok": True})

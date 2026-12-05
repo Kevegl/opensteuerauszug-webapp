@@ -95,7 +95,7 @@ Was die App nie tut: kein `reset --hard`, kein `clean`, kein Force, keine Merge-
 
 1. Client Portal: Performance & Reports > Flex Queries > Activity Flex Query > neu erstellen.
 2. Sections aktivieren (jeweils alle Felder auswählen): Account Information, Trades, Open Positions, Transfers, Corporate Actions, Cash Transactions, Cash Report, Securities Info.
-3. Format: XML. Zeitraum: beliebig (wird beim automatischen Abruf durch das Steuerjahr 01.01. bis 31.12. überschrieben).
+3. Format: XML. Zeitraum: In der Lieferkonfiguration der Query einen Zeitraum wählen, der das ganze Steuerjahr abdeckt (01.01. bis 31.12.). Die App kann den Zeitraum beim Abruf nicht zuverlässig setzen, IBKR übernimmt ihn aus der Query. Deckt das Ergebnis das Steuerjahr nicht ab, bricht die App mit Hinweis ab. Gibt es keinen passenden Zeitraum, die Query manuell mit eigenem Zeitraum ausführen und die Datei hochladen. Gemeinschaftskonten mit langem Namen werden für den Steuerauszug automatisch gekürzt (Hinweis im Log).
 4. Speichern und die Query-ID notieren (eine Query pro Konto möglich).
 5. Flex Web Service aktivieren: Flex Queries > Flex Web Service Configuration > aktivieren, Token erzeugen (Gültigkeit beachten) und kopieren.
 

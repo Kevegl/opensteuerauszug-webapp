@@ -2,6 +2,16 @@
 
 Alle nennenswerten Änderungen am Steuerauszug-Assistenten. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/).
 
+## [v1.6.1] – 2026-12-05 – Zeitraum-Prüfung und Gemeinschaftskonten
+
+### Behoben
+- **Falscher Zeitraum beim Flex-Abruf:** Je nach Einstellung der Flex Query lieferte IBKR nur den letzten Handelstag statt des ganzen Steuerjahrs. Die App prüft jetzt den gelieferten Zeitraum und bricht mit einem Hinweis ab, statt einen falschen Steuerauszug zu erzeugen. Dieselbe Prüfung gilt vor dem Erzeugen für jede ausgewählte Datei (auch bei hochgeladenen Dateien). Die Dateiliste zeigt neu den Zeitraum.
+- **Gemeinschaftskonten mit langem Namen:** Der Lauf brach ab, wenn der Kontoinhaber-Name länger als 30 Zeichen war (z. B. „… and …“). Der Name wird jetzt für den Steuerauszug gekürzt (bei Gemeinschaftskonten der erste Name); die Originaldatei bleibt unverändert, im Log steht ein Hinweis.
+- Anleitung und README korrigiert: Die App kann den Zeitraum beim Abruf nicht zuverlässig setzen.
+
+### Wichtig
+- **Flex Query:** Der Zeitraum der Query muss das ganze Steuerjahr abdecken (01.01. bis 31.12.). Sonst bricht der Abruf mit Hinweis ab. Gibt es keinen passenden Zeitraum, die Query im Portal manuell mit eigenem Zeitraum ausführen und die Datei hochladen.
+
 ## [v1.6.0] – 2026-12-05 – Anleitung in der App
 
 ### Neu
@@ -152,6 +162,7 @@ Doppelklick auf `start.bat`. Das venv wird angelegt, die Abhängigkeiten install
 - Der Abruf über den IBKR Flex Web Service ist noch nicht gegen die Live-API getestet.
 - Die Ergebnisse müssen gegen das IBKR Activity Statement geprüft werden.
 
+[v1.6.1]: https://github.com/Kevegl/opensteuerauszug-webapp/releases/tag/v1.6.1
 [v1.6.0]: https://github.com/Kevegl/opensteuerauszug-webapp/releases/tag/v1.6.0
 [v1.5.1]: https://github.com/Kevegl/opensteuerauszug-webapp/releases/tag/v1.5.1
 [v1.5.0]: https://github.com/Kevegl/opensteuerauszug-webapp/releases/tag/v1.5.0

@@ -32,3 +32,14 @@ def test_ibkr_dialog_lists_same_sections_as_readme():
     assert len(expected) == 8
     ul = re.search(r'<ul class="help-sections".*?</ul>', _dialog("help-ibkr"), re.S).group(0)
     assert re.findall(r"<li>(.*?)</li>", ul) == expected
+
+
+def test_dialogs_explain_period_must_cover_tax_year():
+    ibkr, flex = _dialog("help-ibkr"), _dialog("help-flex")
+    assert "ganze Steuerjahr abdeckt" in ibkr and "nicht zuverlässig" in ibkr
+    assert "beim automatischen Abruf setzt die App das Steuerjahr" not in ibkr
+    assert "bricht sie mit einem Hinweis ab" in flex
+    assert "Der Zeitraum ist beliebig" not in INDEX
+    for name in ("README.md", "README.de.md"):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        assert "any (it is overridden" not in text and "beliebig (wird beim automatischen" not in text

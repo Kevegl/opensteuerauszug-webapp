@@ -95,7 +95,7 @@ What it never does: no `reset --hard`, no `clean`, no force, no merge commits. T
 
 1. Client Portal: Performance & Reports > Flex Queries > Activity Flex Query > create new.
 2. Enable these sections (select all fields in each): Account Information, Trades, Open Positions, Transfers, Corporate Actions, Cash Transactions, Cash Report, Securities Info.
-3. Format: XML. Period: any (it is overridden by the tax year, 01.01. to 31.12., during the automatic fetch).
+3. Format: XML. Period: in the query's delivery configuration choose a period that covers the whole tax year (01.01. to 31.12.). The app cannot reliably set the period during the fetch; IBKR takes it from the query. If the result does not cover the tax year, the app aborts with a hint. If no suitable period exists, run the query manually with your own period and upload the file. Joint accounts with a long holder name are shortened automatically for the tax statement (notice in the log).
 4. Save and note the query ID (one query per account is possible).
 5. Enable the Flex Web Service: Flex Queries > Flex Web Service Configuration > enable, generate a token (note its validity period) and copy it.
 
