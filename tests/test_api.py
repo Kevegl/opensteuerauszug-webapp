@@ -585,7 +585,7 @@ def exits(monkeypatch):
 def test_app_update_status_endpoint(env, monkeypatch):
     monkeypatch.setattr(selfupdate, "status", lambda deps=None: {"is_git": False, "reason": "kein Git-Klon"})
     body = env["client"].get("/api/app/update").json()
-    assert body == {"is_git": False, "reason": "kein Git-Klon", "mode": "git", "version_number": "1.5.0"}
+    assert body == {"is_git": False, "reason": "kein Git-Klon", "mode": "git", "version_number": "1.5.1"}
 
 
 def test_app_update_check_endpoint(env, monkeypatch):
@@ -644,3 +644,18 @@ def test_restart_exits_with_code_3(env, exits, monkeypatch):
 def test_status_has_app_version(env, monkeypatch):
     monkeypatch.setattr(selfupdate, "app_version", lambda deps=None: "v1.2-3-gabc")
     assert env["client"].get("/api/status").json()["app_version"] == "v1.2-3-gabc"
+
+
+def test_index_cache_busting_and_headers(env):
+    from app import paths
+    v = paths.version()
+    c = env["client"]
+    r = c.get("/")
+    assert r.headers["cache-control"] == "no-cache"
+    assert f'/static/app.js?v={v}"' in r.text
+    assert f'/static/style.css?v={v}"' in r.text
+    assert f'<meta name="app-version" content="{v}">' in r.text
+    assert "/static/app.js?v=1.5.1" in r.text
+    assert c.get("/static/app.js").headers["cache-control"] == "no-cache"
+    assert c.get("/api/status").headers["cache-control"] == "no-store"
+    assert c.get("/api/status").json()["app_version_number"] == v

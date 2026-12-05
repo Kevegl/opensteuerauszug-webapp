@@ -40,7 +40,7 @@ def test_tests_never_use_real_profile(isolated_profile):
 
 
 def test_version_file_matches_status():
-    assert paths.version() == (paths.APP_DIR / "VERSION").read_text(encoding="utf-8").strip() == "1.5.0"
+    assert paths.version() == (paths.APP_DIR / "VERSION").read_text(encoding="utf-8").strip() == "1.5.1"
 
 
 def test_port_env(monkeypatch):

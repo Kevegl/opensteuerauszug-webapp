@@ -3,13 +3,14 @@ from __future__ import annotations
 
 import datetime as dt
 import os
+import re
 import threading
 from contextlib import asynccontextmanager
 from xml.parsers import expat
 from pathlib import Path, PurePosixPath
 
-from fastapi import Body, FastAPI, File, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi import Body, FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import kursliste, paths, program_update, runner, selfupdate, settings as st, toolsetup, workflow
@@ -430,9 +431,35 @@ def api_output(year: int, name: str):
     return FileResponse(p, filename=name)
 
 
+_index_cache: dict[str, str] = {}
+
+
+def _index_html() -> str:
+    """index.html mit Cache-Busting (?v=Version) und Versions-Meta; zur Laufzeit ersetzt, einmal gecacht."""
+    v = paths.version()
+    if _index_cache.get("v") != v:
+        html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+        html = re.sub(r'((?:src|href)="/static/[^"?]+)"', lambda m: f'{m.group(1)}?v={v}"', html)
+        meta = f'<meta name="app-version" content="{v}">\n'
+        html = html.replace("</head>", meta + "</head>", 1) if "</head>" in html else meta + html
+        _index_cache.update(v=v, html=html)
+    return _index_cache["html"]
+
+
+@app.middleware("http")
+async def no_stale_cache(request: Request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if path.startswith("/api/"):
+        response.headers.setdefault("Cache-Control", "no-store")
+    elif path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 @app.get("/")
 def index():
-    return FileResponse(STATIC_DIR / "index.html")
+    return HTMLResponse(_index_html(), headers={"Cache-Control": "no-cache"})
 
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

@@ -22,8 +22,22 @@ const STATE = { "none": "nicht vorhanden", "xml": "XML", "xml+sqlite": "XML + SQ
 
 function log(line) { const p = $("#log"); p.textContent += line + "\n"; p.scrollTop = p.scrollHeight; }
 
+// Schutz gegen veraltetes app.js aus dem Browser-Cache: Version der Seite (Meta) gegen die des Servers prüfen.
+function checkPageVersion(serverVersion) {
+  const meta = document.querySelector('meta[name="app-version"]');
+  const pageVersion = meta ? meta.content : "";
+  if (!serverVersion || pageVersion === serverVersion) return false;
+  let tried = false;
+  try { tried = sessionStorage.getItem("app-reload-for") === serverVersion; } catch (_) { /* ignorieren */ }
+  if (tried) return false;
+  try { sessionStorage.setItem("app-reload-for", serverVersion); } catch (_) { return false; }
+  location.reload();
+  return true;
+}
+
 async function loadStatus() {
   const st = await api("/api/status");
+  if (checkPageVersion(st.app_version_number)) return;
   const b = $("#status");
   b.textContent = st.ok ? "Tool bereit" : "Tool: " + st.message;
   b.className = "badge " + (st.ok ? "ok" : "err");

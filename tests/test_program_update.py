@@ -18,7 +18,7 @@ from app.jobs import JobManager
 LINUX_EXE = "Steuerauszug-Assistent/Steuerauszug-Assistent"
 
 
-def build_zip(entries=None, version="1.5.1", exe=LINUX_EXE):
+def build_zip(entries=None, version="1.5.2", exe=LINUX_EXE):
     """ZIP wie von build_app.py (Linux-Layout). entries ersetzt den Inhalt komplett."""
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
@@ -33,7 +33,7 @@ def build_zip(entries=None, version="1.5.1", exe=LINUX_EXE):
     return buf.getvalue()
 
 
-def release(version="1.5.1", system="linux", arch="x64", with_sha=True, body="Neu: <b>fett</b>", size=None,
+def release(version="1.5.2", system="linux", arch="x64", with_sha=True, body="Neu: <b>fett</b>", size=None,
             prerelease=False, draft=False, base="http://fake"):
     name = paths.asset_name(version, system, arch)
     assets = [{"name": name, "browser_download_url": f"{base}/dl/{name}", "size": size or 1000}]
@@ -85,7 +85,7 @@ def net(monkeypatch):
     return fake
 
 
-def serve(net, version="1.5.1", zip_bytes=None, sha=None, **kw):
+def serve(net, version="1.5.2", zip_bytes=None, sha=None, **kw):
     zip_bytes = zip_bytes if zip_bytes is not None else build_zip(version=version)
     name = paths.asset_name(version, "linux", "x64")
     net.set_release(release(version, **kw))
@@ -106,8 +106,8 @@ class Job:
 # ---------------------------------------------------------------- Prüfen
 
 def test_names_shared_with_build_script():
-    assert paths.asset_name("1.5.0", "windows", "x64") == "Steuerauszug-Assistent-1.5.0-windows-x64.zip"
-    assert paths.asset_name("1.5.0", "macos", "arm64") == "Steuerauszug-Assistent-1.5.0-macos-arm64.zip"
+    assert paths.asset_name("1.5.1", "windows", "x64") == "Steuerauszug-Assistent-1.5.1-windows-x64.zip"
+    assert paths.asset_name("1.5.1", "macos", "arm64") == "Steuerauszug-Assistent-1.5.1-macos-arm64.zip"
     assert (paths.system_tag("win32"), paths.system_tag("darwin"), paths.system_tag("linux")) == ("windows", "macos", "linux")
     assert (paths.arch_tag("AMD64"), paths.arch_tag("x86_64"), paths.arch_tag("aarch64"), paths.arch_tag("arm64")) == \
         ("x64", "x64", "arm64", "arm64")
@@ -139,7 +139,7 @@ def test_url_allowed_only_https_or_local_test_server(monkeypatch):
 def test_check_finds_newer_release_with_asset(net):
     serve(net, "1.10.0", body="Notizen <script>alert(1)</script>", size=4321)
     r = pu.check()
-    assert r["ok"] and r["latest"] == "1.10.0" and r["current"] == "1.5.0" and r["update_available"] is True
+    assert r["ok"] and r["latest"] == "1.10.0" and r["current"] == "1.5.1" and r["update_available"] is True
     assert r["installable"] and r["asset_size"] == 4321 and r["html_url"].endswith("/v1.10.0")
     assert r["asset_url"].endswith("Steuerauszug-Assistent-1.10.0-linux-x64.zip") and r["sha_url"].endswith(".sha256")
     assert "<script>" in r["notes"]                       # unverändert als Text; die UI setzt textContent
@@ -148,7 +148,7 @@ def test_check_finds_newer_release_with_asset(net):
 
 
 def test_check_numeric_comparison_and_same_version(net):
-    serve(net, "1.5.0")
+    serve(net, "1.5.1")
     assert pu.check()["update_available"] is False
     net.set_release(release("1.4.9"))
     assert pu.check()["update_available"] is False
@@ -167,10 +167,10 @@ def test_check_ignores_prereleases_and_drafts(net):
 def test_asset_selection_per_system(system, arch):
     rel = release("1.6.0", system, arch)
     rel["assets"] += [{"name": "Steuerauszug-Assistent-1.6.0-other-x64.zip", "browser_download_url": "https://x/other"}]
-    r = pu.parse_release(rel, "1.5.0", system, arch)
+    r = pu.parse_release(rel, "1.5.1", system, arch)
     assert r["asset_name"] == f"Steuerauszug-Assistent-1.6.0-{system}-{arch}.zip" and r["installable"]
     other = "macos" if system != "macos" else "windows"
-    r2 = pu.parse_release(rel, "1.5.0", other, "x64")
+    r2 = pu.parse_release(rel, "1.5.1", other, "x64")
     assert r2["update_available"] and not r2["installable"] and "kein Programmpaket" in r2["install_problem"]
 
 
@@ -226,44 +226,44 @@ def apply(net_unused=None):
 
 
 def test_apply_installs_pending_version(net):
-    serve(net, "1.5.1")
+    serve(net, "1.5.2")
     ok, job = apply()
     assert ok, job.lines
     data = paths.data_dir()
-    exe = versions.exe_in(versions.version_dir(data, "1.5.1"))
+    exe = versions.exe_in(versions.version_dir(data, "1.5.2"))
     assert exe.is_file()
     if os.name != "nt":  # Windows kennt kein Ausführungsbit
         assert exe.stat().st_mode & 0o111
-    assert versions.read_state(data)["pending"] == "1.5.1"
+    assert versions.read_state(data)["pending"] == "1.5.2"
     assert not (data / "updates" / "download.tmp").exists()
     assert not list((data / "versions").glob("*.partial"))
     assert any("Prüfsumme stimmt" in l for l in job.lines) and any("Neustart" in l for l in job.lines)
     s = pu.status()
-    assert s["restart_required"] and s["pending"] == "1.5.1" and s["last_check"]["update_available"] is False
+    assert s["restart_required"] and s["pending"] == "1.5.2" and s["last_check"]["update_available"] is False
     # zweiter Aufruf: schon installiert
     ok2, job2 = apply()
     assert ok2 and any("bereits installiert" in l for l in job2.lines)
 
 
 def test_apply_without_newer_version(net):
-    serve(net, "1.5.0")
+    serve(net, "1.5.1")
     ok, job = apply()
     assert not ok and not (paths.data_dir() / "versions").exists()
 
 
 def test_wrong_checksum_aborts_without_installing(net):
-    serve(net, "1.5.1", sha="0" * 64)
+    serve(net, "1.5.2", sha="0" * 64)
     ok, job = apply()
     assert not ok and any("Prüfsumme stimmt nicht" in l for l in job.lines)
     data = paths.data_dir()
-    assert not versions.version_dir(data, "1.5.1").exists()
+    assert not versions.version_dir(data, "1.5.2").exists()
     assert versions.read_state(data)["pending"] is None
     assert not (data / "updates" / "download.tmp").exists()
 
 
 def test_invalid_checksum_file_aborts(net):
-    serve(net, "1.5.1")
-    name = paths.asset_name("1.5.1", "linux", "x64")
+    serve(net, "1.5.2")
+    name = paths.asset_name("1.5.2", "linux", "x64")
     net.routes[f"http://fake/dl/{name}.sha256"] = b"nix"
     ok, job = apply()
     assert not ok and any("SHA-256" in l for l in job.lines)
@@ -273,10 +273,10 @@ def test_invalid_checksum_file_aborts(net):
 def test_download_size_limit_content_length_and_streaming(net, monkeypatch):
     monkeypatch.setattr(pu, "MAX_DOWNLOAD", 500)
     big = build_zip(entries=[("Steuerauszug-Assistent/Steuerauszug-Assistent", os.urandom(5000))])
-    serve(net, "1.5.1", zip_bytes=big, size=100)
+    serve(net, "1.5.2", zip_bytes=big, size=100)
     ok, job = apply()                                       # Content-Length ist ehrlich -> sofort abgelehnt
     assert not ok and any("zu groß" in l for l in job.lines)
-    name = paths.asset_name("1.5.1", "linux", "x64")
+    name = paths.asset_name("1.5.2", "linux", "x64")
     net.routes[f"http://fake/dl/{name}"] = lambda: FakeResp(big, length=False)    # ohne Content-Length
     ok, job = apply()
     assert not ok and any("Limit" in l for l in job.lines)
@@ -284,15 +284,15 @@ def test_download_size_limit_content_length_and_streaming(net, monkeypatch):
     ok, job = apply()
     assert not ok
     assert not (paths.data_dir() / "updates" / "download.tmp").exists()
-    assert not versions.version_dir(paths.data_dir(), "1.5.1").exists()
+    assert not versions.version_dir(paths.data_dir(), "1.5.2").exists()
 
 
 def test_announced_size_over_limit_is_refused_before_download(net, monkeypatch):
     monkeypatch.setattr(pu, "MAX_DOWNLOAD", 500)
-    serve(net, "1.5.1", size=10_000)
+    serve(net, "1.5.2", size=10_000)
     r = pu.check()
     assert r["update_available"] and not r["installable"] and "Limit" in r["install_problem"]
-    name = paths.asset_name("1.5.1", "linux", "x64")
+    name = paths.asset_name("1.5.2", "linux", "x64")
     ok, job = apply()
     assert not ok and f"http://fake/dl/{name}" not in net.requested
 
@@ -301,11 +301,11 @@ def test_announced_size_over_limit_is_refused_before_download(net, monkeypatch):
                                  "..\\evil.txt", "\\\\server\\share\\x", "a/b:stream"])
 def test_zip_slip_is_rejected(net, tmp_path, bad):
     evil = build_zip(entries=[(LINUX_EXE, b"x"), (bad, b"boese")])
-    serve(net, "1.5.1", zip_bytes=evil)
+    serve(net, "1.5.2", zip_bytes=evil)
     ok, job = apply()
     assert not ok and any("Unsicher" in l or "Ungültig" in l for l in job.lines), job.lines
     data = paths.data_dir()
-    assert not versions.version_dir(data, "1.5.1").exists() and not list((data / "versions").glob("*.partial"))
+    assert not versions.version_dir(data, "1.5.2").exists() and not list((data / "versions").glob("*.partial"))
     assert not (tmp_path / "evil.txt").exists() and not (paths.data_dir().parent / "evil.txt").exists()
 
 
@@ -316,10 +316,10 @@ def test_symlink_member_rejected_outside_macos(net, tmp_path):
         link = zipfile.ZipInfo("Steuerauszug-Assistent/link")
         link.external_attr = (stat.S_IFLNK | 0o777) << 16
         z.writestr(link, "/etc/passwd")
-    serve(net, "1.5.1", zip_bytes=buf.getvalue())
+    serve(net, "1.5.2", zip_bytes=buf.getvalue())
     ok, job = apply()
     assert not ok and any("Symlink" in l for l in job.lines)
-    assert not versions.version_dir(paths.data_dir(), "1.5.1").exists()
+    assert not versions.version_dir(paths.data_dir(), "1.5.2").exists()
 
 
 def test_macos_extraction_uses_ditto_and_checks_links(tmp_path):
@@ -343,29 +343,29 @@ def test_macos_extraction_uses_ditto_and_checks_links(tmp_path):
 
 
 def test_package_without_program_file_is_rejected(net):
-    serve(net, "1.5.1", zip_bytes=build_zip(entries=[("Steuerauszug-Assistent/LIESMICH.txt", b"x")]))
+    serve(net, "1.5.2", zip_bytes=build_zip(entries=[("Steuerauszug-Assistent/LIESMICH.txt", b"x")]))
     ok, job = apply()
     assert not ok and any("Programmdatei" in l for l in job.lines)
-    assert not versions.version_dir(paths.data_dir(), "1.5.1").exists()
+    assert not versions.version_dir(paths.data_dir(), "1.5.2").exists()
 
 
 def test_broken_zip_and_unpacked_limit(net, monkeypatch):
-    serve(net, "1.5.1", zip_bytes=b"das ist kein zip")
+    serve(net, "1.5.2", zip_bytes=b"das ist kein zip")
     ok, job = apply()
     assert not ok and any("kein gültiges ZIP" in l for l in job.lines)
     monkeypatch.setattr(pu, "MAX_UNPACKED", 5)
-    serve(net, "1.5.1")
+    serve(net, "1.5.2")
     ok, job = apply()
     assert not ok and any("zu groß" in l for l in job.lines)
 
 
 def test_reinstall_after_failed_attempt_replaces_directory_and_clears_failed(net):
     data = paths.data_dir()
-    versions.mark_failed(data, "1.5.1", "alt")
-    serve(net, "1.5.1")
+    versions.mark_failed(data, "1.5.2", "alt")
+    serve(net, "1.5.2")
     ok, job = apply()
     assert ok
-    assert versions.read_state(data)["failed"] is None and versions.read_state(data)["pending"] == "1.5.1"
+    assert versions.read_state(data)["failed"] is None and versions.read_state(data)["pending"] == "1.5.2"
 
 
 def test_install_keeps_at_most_current_previous_pending(net):
@@ -375,11 +375,11 @@ def test_install_keeps_at_most_current_previous_pending(net):
         exe.parent.mkdir(parents=True)
         exe.write_text("x")
     versions.write_state(data, {**versions.read_state(data), "current": "1.4.5", "previous": "1.4.0"})
-    serve(net, "1.5.1")
+    serve(net, "1.5.2")
     ok, _ = apply()
     assert ok
     names = sorted(p.name for p in (data / "versions").iterdir() if p.is_dir())
-    assert names == ["1.4.0", "1.4.5", "1.5.1"]
+    assert names == ["1.4.0", "1.4.5", "1.5.2"]
 
 
 # ---------------------------------------------------------------- Endpunkte
@@ -432,23 +432,23 @@ def test_restart_refused_while_job_runs(client, monkeypatch):
         gate.set()
 
 
-def prepare_rollback_state(data, current="1.5.1"):
+def prepare_rollback_state(data, current="1.5.2"):
     orig = data.parent / "orig-program"
     orig.write_text("x")
-    versions.write_state(data, {"current": current, "previous": "1.5.0", "pending": None, "failed": None,
-                                "original": {"version": "1.5.0", "exe": str(orig)}})
+    versions.write_state(data, {"current": current, "previous": "1.5.1", "pending": None, "failed": None,
+                                "original": {"version": "1.5.1", "exe": str(orig)}})
 
 
 def test_rollback_endpoint_sets_state_and_restarts(client, monkeypatch):
     data = paths.data_dir()
-    monkeypatch.setattr(paths, "version", lambda: "1.5.1")
+    monkeypatch.setattr(paths, "version", lambda: "1.5.2")
     prepare_rollback_state(data)
     status = client.get("/api/app/update").json()
-    assert status["can_rollback"] is True and status["previous"] == "1.5.0"
+    assert status["can_rollback"] is True and status["previous"] == "1.5.1"
     res = client.post("/api/app/update/rollback")
-    assert res.status_code == 200 and res.json() == {"restarting": True, "version": "1.5.0"}
+    assert res.status_code == 200 and res.json() == {"restarting": True, "version": "1.5.1"}
     s = versions.read_state(data)
-    assert (s["current"], s["previous"], s["pending"]) == ("1.5.0", None, None)
+    assert (s["current"], s["previous"], s["pending"]) == ("1.5.1", None, None)
     assert main.restart_requested and wait_for(lambda: client.exits == [3])
     assert client.get("/api/app/update").json()["can_rollback"] is False
 
@@ -466,15 +466,15 @@ def test_rollback_not_available_in_python_variant(monkeypatch):
 
 def test_status_shows_failed_update(client):
     data = paths.data_dir()
-    versions.mark_failed(data, "1.5.1", "Die neue Version wurde beendet (Code 1)")
+    versions.mark_failed(data, "1.5.2", "Die neue Version wurde beendet (Code 1)")
     s = client.get("/api/app/update").json()
-    assert s["failed"]["version"] == "1.5.1" and "Code 1" in s["failed"]["reason"]
+    assert s["failed"]["version"] == "1.5.2" and "Code 1" in s["failed"]["reason"]
     versions.mark_failed(data, "1.4.0", "x")                # ältere als die laufende: nicht mehr relevant
     assert client.get("/api/app/update").json()["failed"] is None
 
 
 def test_apply_endpoint_runs_as_job_with_log(client, net):
-    serve(net, "1.5.1")
+    serve(net, "1.5.2")
     jid = client.post("/api/app/update/apply").json()["job_id"]
     assert wait_for(lambda: client.get(f"/api/jobs/{jid}").json()["status"] != "running", 15)
     job = client.get(f"/api/jobs/{jid}").json()

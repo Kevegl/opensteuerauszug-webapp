@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen am Steuerauszug-Assistenten. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/).
 
+## [v1.5.1] – 2026-12-05 – Update-Anzeige im Programm
+
+### Behoben
+- Nach dem Wechsel von der Python-Variante zum Programm konnte der Browser die alte Seite anzeigen. Dann fehlte die Update-Funktion, und es erschien der git-clone-Hinweis. Die App verhindert das jetzt und lädt eine veraltete Seite automatisch neu.
+
+### Update von v1.5.0
+- **Programm:** Die Seite einmal mit Strg+F5 neu laden, dann in der Karte „App-Version“ auf „Nach Updates suchen“ klicken und das Update installieren.
+- **Python-Variante:** Wie gewohnt per Knopf in der Karte „App-Version“.
+
 ## [v1.5.0] – 2026-11-24 – Programm für Windows und Mac
 
 ### Neu
@@ -136,6 +145,7 @@ Doppelklick auf `start.bat`. Das venv wird angelegt, die Abhängigkeiten install
 - Der Abruf über den IBKR Flex Web Service ist noch nicht gegen die Live-API getestet.
 - Die Ergebnisse müssen gegen das IBKR Activity Statement geprüft werden.
 
+[v1.5.1]: https://github.com/Kevegl/opensteuerauszug-webapp/releases/tag/v1.5.1
 [v1.5.0]: https://github.com/Kevegl/opensteuerauszug-webapp/releases/tag/v1.5.0
 [v1.4.0]: https://github.com/Kevegl/opensteuerauszug-webapp/releases/tag/v1.4.0
 [v1.3.0]: https://github.com/Kevegl/opensteuerauszug-webapp/releases/tag/v1.3.0
