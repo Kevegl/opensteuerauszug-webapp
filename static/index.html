@@ -74,7 +74,7 @@
   </section>
 
   <section class="card">
-    <h2>IBKR-Daten</h2>
+    <h2>IBKR-Daten <button type="button" class="help-btn" id="help-btn-ibkr" data-help="help-ibkr" aria-label="Anleitung: IBKR-Daten exportieren" title="Anleitung: Was muss ich bei IBKR exportieren?">?</button></h2>
     <div id="drop" class="drop" tabindex="0">XML-Dateien hierher ziehen oder <label class="link">auswählen<input id="file-input" type="file" accept=".xml" multiple hidden></label></div>
     <table id="files-table"><thead><tr><th></th><th>Datei</th><th>Konto</th><th>Größe</th><th></th></tr></thead><tbody></tbody></table>
     <p class="hint" id="files-empty" hidden>Noch keine Dateien.</p>
@@ -83,7 +83,7 @@
   </section>
 
   <section class="card">
-    <h2>Flex Web Service</h2>
+    <h2>Flex Web Service <button type="button" class="help-btn" id="help-btn-flex" data-help="help-flex" aria-label="Anleitung: Flex Web Service" title="Anleitung: So funktioniert der automatische Abruf">?</button></h2>
     <label>Token <input id="flex-token" type="password" autocomplete="off" placeholder="nicht gesetzt"></label>
     <p class="hint">Gespeichert: <span id="token-masked">-</span> <button id="btn-clear-token" class="small">Token löschen</button></p>
     <table id="q-table"><thead><tr><th>Bezeichnung</th><th>Query-ID</th><th></th></tr></thead><tbody></tbody></table>
@@ -101,6 +101,82 @@
     <pre id="log">Bereit.</pre>
   </section>
 </main>
+<dialog id="help-ibkr" class="help" aria-labelledby="help-ibkr-title">
+  <div class="help-body">
+    <h2 id="help-ibkr-title">IBKR-Daten: Was exportieren?</h2>
+    <p>Gebraucht wird pro Konto eine <strong>Activity Flex Query</strong> im <strong>XML-Format</strong> für das ganze Steuerjahr (01.01. bis 31.12.). Ein Activity Statement (PDF oder CSV) genügt nicht.</p>
+    <h3>Einmalig bei IBKR einrichten</h3>
+    <ol>
+      <li>Im <a href="https://www.interactivebrokers.com/portal" target="_blank" rel="noopener noreferrer">IBKR-Kundenportal</a> anmelden und öffnen: Performance &amp; Berichte (englisch „Performance &amp; Reports“) → Flex Queries → Activity Flex Query → „+“ (neu erstellen). Der Name ist frei wählbar.</li>
+      <li>Diese Abschnitte aktivieren und bei jedem „Alle auswählen“ (alle Felder):
+        <ul class="help-sections" id="help-ibkr-sections">
+          <li>Account Information</li>
+          <li>Trades</li>
+          <li>Open Positions</li>
+          <li>Transfers</li>
+          <li>Corporate Actions</li>
+          <li>Cash Transactions</li>
+          <li>Cash Report</li>
+          <li>Securities Info</li>
+        </ul>
+      </li>
+      <li>Lieferkonfiguration: Format <strong>XML</strong>. Der Zeitraum ist beliebig; beim automatischen Abruf setzt die App das Steuerjahr (01.01. bis 31.12.) selbst.</li>
+      <li>Speichern und die <strong>Query-ID</strong> notieren (steht in der Liste der Flex Queries). Pro Konto ist eine eigene Query möglich.</li>
+    </ol>
+    <h3>Daten in die App bringen</h3>
+    <ol>
+      <li><strong>Manuell:</strong> Die Query im Portal mit „Ausführen“ starten, Format XML und als Zeitraum 01.01. bis 31.12. des Steuerjahrs wählen, die Datei herunterladen und hier hochladen (Drag &amp; Drop oder „auswählen“). Mehrere Konten gleichzeitig sind möglich, höchstens 50 MB pro Datei.</li>
+      <li><strong>Automatisch</strong> über den Flex Web Service: <a href="#help-flex" data-help="help-flex">So funktioniert der automatische Abruf</a>.</li>
+    </ol>
+    <p class="help-note">Vergleiche das Ergebnis immer mit deinem IBKR Activity Statement.</p>
+    <div class="row help-actions"><button type="button" class="primary" data-help-close>Schließen</button></div>
+  </div>
+</dialog>
+
+<dialog id="help-flex" class="help" aria-labelledby="help-flex-title">
+  <div class="help-body">
+    <h2 id="help-flex-title">Flex Web Service: So funktioniert der automatische Abruf</h2>
+    <p>Der Flex Web Service ist eine Schnittstelle von IBKR. Die App ruft damit deine Flex Query direkt mit einem Token ab. Dafür ist kein Login mit Benutzername und Passwort nötig, und der Zugriff ist nur lesend.</p>
+    <h3>Bei IBKR einrichten</h3>
+    <ol>
+      <li>Zuerst die Flex Query anlegen (siehe <a href="#help-ibkr" data-help="help-ibkr">IBKR-Daten: Was exportieren?</a>).</li>
+      <li>Im Kundenportal unter Flex Queries die „Flex Web Service Configuration“ (Zahnrad bzw. Konfiguration) öffnen und den Dienst aktivieren.</li>
+      <li>Einen Token erzeugen, die Gültigkeitsdauer wählen und das Ablaufdatum notieren. Den Token kopieren.</li>
+      <li>Falls IBKR eine IP-Beschränkung anbietet: leer lassen oder die eigene IP-Adresse eintragen.</li>
+    </ol>
+    <h3>In der App</h3>
+    <ol>
+      <li>Token unter „Flex Web Service“ einfügen.</li>
+      <li>Pro Konto mit „+ Query“ eine Bezeichnung und die Query-ID eintragen und „Speichern“ klicken.</li>
+      <li>Dann „Per Flex Web Service abrufen“ (nur Abruf) oder „Alles automatisch“ (Kursliste, Abruf, Steuerauszüge) wählen.</li>
+    </ol>
+    <h3>Was beim Abruf passiert</h3>
+    <ol>
+      <li>Die App fordert den Bericht für das gewählte Steuerjahr (01.01. bis 31.12.) bei IBKR an und erhält einen Referenzcode.</li>
+      <li>IBKR erstellt den Bericht. Die App fragt alle 5 Sekunden nach, höchstens 20 Mal. Meldet IBKR „noch in Erstellung“, geht das automatisch weiter.</li>
+      <li>Ist der Bericht fertig, speichert die App die XML-Datei im Datenordner unter <code>work/uploads/flex_&lt;Jahr&gt;_&lt;Bezeichnung&gt;.xml</code>. Eine gleichnamige Datei wird ersetzt. Die Datei erscheint danach unter „IBKR-Daten“.</li>
+    </ol>
+    <h3>Sicherheit</h3>
+    <ul>
+      <li>Behandle den Token wie ein Passwort.</li>
+      <li>Die App speichert ihn nur lokal im Datenordner (<code>settings.json</code>, im Klartext), zeigt ihn nur maskiert an und schreibt ihn nie ins Log.</li>
+      <li>Bei Verdacht auf Missbrauch den Token im Portal neu erzeugen. Der alte wird damit ungültig; den neuen hier eintragen.</li>
+    </ul>
+    <h3>Häufige Meldungen</h3>
+    <table class="help-table">
+      <thead><tr><th>Meldung</th><th>Was tun</th></tr></thead>
+      <tbody>
+        <tr><td>Kein Flex-Token gespeichert. / Keine Flex-Query-IDs gespeichert.</td><td>Token und mindestens eine Query-ID eintragen und „Speichern“.</td></tr>
+        <tr><td>IBKR-Fehler &lt;Code&gt;: &lt;Text&gt;</td><td>Die App gibt den Text von IBKR unverändert wieder. Bei Hinweisen auf Token oder Query-ID: Token (abgelaufen, ungültig, Dienst nicht aktiviert) und Query-ID im Portal prüfen und neu eintragen. Die App unterscheidet diese Fälle nicht selbst.</td></tr>
+        <tr><td>Statement noch in Arbeit (Versuch n/20)</td><td>Keine Aktion nötig, die App wartet und fragt erneut nach.</td></tr>
+        <tr><td>Zeitüberschreitung: IBKR hat das Statement nicht rechtzeitig bereitgestellt.</td><td>Nach einer Weile erneut abrufen.</td></tr>
+        <tr><td>Netzwerkfehler beim IBKR-Abruf</td><td>Internetverbindung prüfen und erneut versuchen.</td></tr>
+        <tr><td>Ungültige Antwort von IBKR (kein XML) / Unerwartete Antwort von IBKR</td><td>Später erneut versuchen; bleibt es dabei, die Query im Portal prüfen oder die Datei manuell herunterladen und hochladen.</td></tr>
+      </tbody>
+    </table>
+    <div class="row help-actions"><button type="button" class="primary" data-help-close>Schließen</button></div>
+  </div>
+</dialog>
 <script src="/static/app.js"></script>
 </body>
 </html>

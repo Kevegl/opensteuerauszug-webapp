@@ -2,6 +2,13 @@
 
 Alle nennenswerten Änderungen am Steuerauszug-Assistenten. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/).
 
+## [v1.6.0] – 2026-12-05 – Anleitung in der App
+
+### Neu
+- **Anleitung per „?“-Knopf:** Bei „IBKR-Daten“ und „Flex Web Service“ erklärt ein Fenster Schritt für Schritt, welche Flex Query bei IBKR einzurichten ist und welche Abschnitte dafür aktiviert werden.
+- **Automatischer Abruf erklärt:** Die Anleitung beschreibt, wie man den Token erzeugt, was die App beim Abruf macht, wie man den Token schützt und was bei häufigen Meldungen zu tun ist.
+- Die Fenster schließen mit „Schließen“, Esc oder Klick daneben und lassen sich in hellem und dunklem Modus sowie auf schmalen Fenstern lesen.
+
 ## [v1.5.1] – 2026-12-05 – Update-Anzeige im Programm
 
 ### Behoben
@@ -145,6 +152,7 @@ Doppelklick auf `start.bat`. Das venv wird angelegt, die Abhängigkeiten install
 - Der Abruf über den IBKR Flex Web Service ist noch nicht gegen die Live-API getestet.
 - Die Ergebnisse müssen gegen das IBKR Activity Statement geprüft werden.
 
+[v1.6.0]: https://github.com/Kevegl/opensteuerauszug-webapp/releases/tag/v1.6.0
 [v1.5.1]: https://github.com/Kevegl/opensteuerauszug-webapp/releases/tag/v1.5.1
 [v1.5.0]: https://github.com/Kevegl/opensteuerauszug-webapp/releases/tag/v1.5.0
 [v1.4.0]: https://github.com/Kevegl/opensteuerauszug-webapp/releases/tag/v1.4.0

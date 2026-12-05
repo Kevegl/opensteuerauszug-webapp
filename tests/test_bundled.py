@@ -143,7 +143,7 @@ def test_status_reports_bundled(client, bundled, monkeypatch):
     monkeypatch.setattr(runner, "bundled_module_importable", lambda: True)
     body = client.get("/api/status").json()
     assert body["ok"] is True and body["bundled"] is True
-    assert body["app_version_number"] == "1.5.1"
+    assert body["app_version_number"] == paths.version()
     assert body["bundled_text"] == "mitgeliefert, Version 4633aab"
     assert body["data_dir"] == str(paths.data_dir())
 
@@ -210,7 +210,7 @@ def test_program_mode_update_status(client, monkeypatch):
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     body = client.get("/api/app/update").json()
     assert body["mode"] == "program" and body["is_git"] is False
-    assert body["version"] == "1.5.1" and body["releases_url"].endswith("/releases/latest")
+    assert body["version"] == paths.version() and body["releases_url"].endswith("/releases/latest")
     # Update-Suche liefert immer ein Ergebnis; ohne Verbindung steht die deutsche Meldung in "error"
     res = client.post("/api/app/update/check")
     assert res.status_code == 200 and res.json()["error"] and res.json()["update_available"] is False

@@ -1,5 +1,6 @@
 """Datenordner je Plattform, Migration, Version."""
 import os
+import re
 from pathlib import Path
 
 from app import paths, settings as st
@@ -40,7 +41,8 @@ def test_tests_never_use_real_profile(isolated_profile):
 
 
 def test_version_file_matches_status():
-    assert paths.version() == (paths.APP_DIR / "VERSION").read_text(encoding="utf-8").strip() == "1.5.1"
+    assert paths.version() == (paths.APP_DIR / "VERSION").read_text(encoding="utf-8").strip()
+    assert re.fullmatch(r"\d+\.\d+\.\d+", paths.version())
 
 
 def test_port_env(monkeypatch):

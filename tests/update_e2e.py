@@ -4,13 +4,13 @@
   python tests/update_e2e.py [--python <Python mit PyInstaller und Tool>] [--work <Ordner>] [--keep]
 
 Ablauf:
-  1. baut Version A (app/VERSION, 1.5.0) und Version B (VERSION vorübergehend 1.5.1, danach zurückgesetzt) in getrennte
+  1. baut Version A (app/VERSION = A) und Version B (VERSION vorübergehend A mit Patch+1, danach zurückgesetzt) in getrennte
      Ordner; mit --work und vorhandenen Builds werden diese wiederverwendet
   2. startet einen lokalen HTTP-Server auf 127.0.0.1 als Fake-GitHub (releases/latest, ZIP, .sha256)
-  3. Fall 1 (Update): A läuft, prüfen -> installieren -> neu starten -> 1.5.1 antwortet, previous = 1.5.0
-  4. Fall 2 (Rollback): "Vorherige Version wiederherstellen" -> 1.5.0 antwortet, versions/1.5.1 wird aufgeräumt
-  5. Fall 3 (kaputte Version C 1.5.2: gültige Struktur, Programmdatei startet nicht): Neustart -> es läuft wieder
-     1.5.0, failed=1.5.2, pending leer
+  3. Fall 1 (Update): A läuft, prüfen -> installieren -> neu starten -> B antwortet, previous = A
+  4. Fall 2 (Rollback): "Vorherige Version wiederherstellen" -> A antwortet, versions/B wird aufgeräumt
+  5. Fall 3 (kaputte Version C = A mit Patch+2: gültige Struktur, Programmdatei startet nicht): Neustart -> es läuft wieder
+     A, failed=C, pending leer
 Es wird nie das echte GitHub angesprochen; Datenordner und Port sind eigene.
 """
 import argparse

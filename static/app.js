@@ -369,6 +369,33 @@ $("#btn-quit").onclick = async () => {
   document.querySelectorAll("button").forEach((b) => { b.disabled = true; });
 };
 
+// Anleitung: statische <dialog>-Elemente; Fokus geht nach dem Schliessen zurück auf den "?"-Knopf.
+(() => {
+  let opener = null;
+  const closeDialog = (d) => {
+    d.close();
+    if (opener) { const o = opener; opener = null; o.focus(); }
+  };
+  document.querySelectorAll("[data-help]").forEach((el) => {
+    el.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      const d = document.getElementById(el.dataset.help);
+      if (!d) return;
+      const current = el.closest("dialog");
+      if (current) { const keep = opener; current.close(); opener = keep; } else opener = el;
+      d.showModal();
+      d.scrollTop = 0;
+    });
+  });
+  document.querySelectorAll("dialog.help").forEach((d) => {
+    d.querySelector("[data-help-close]").addEventListener("click", () => closeDialog(d));
+    d.addEventListener("click", (ev) => { if (ev.target === d) closeDialog(d); });   // Klick auf den Hintergrund
+    d.addEventListener("close", () => {                                              // Esc
+      if (opener && !document.querySelector("dialog.help[open]")) { const o = opener; opener = null; o.focus(); }
+    });
+  });
+})();
+
 (async () => {
   await loadStatus().catch((e) => log(e.message));
   loadSettings(); loadKursliste().catch(() => {}); loadFiles(); loadHistory(); loadAppUpdate();
